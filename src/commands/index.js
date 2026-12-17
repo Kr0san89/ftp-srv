@@ -44,7 +44,7 @@ class FtpCommands {
     const log = this.connection.log.child({directive: command.directive});
     log.trace({command: logCommand}, 'Handle command');
 
-    if (!REGISTRY.hasOwnProperty(command.directive)) {
+    if (!Object.hasOwn(REGISTRY, command.directive)) {
       return this.connection.reply(502, `Command not allowed: ${command.directive}`);
     }
 
