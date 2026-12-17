@@ -9,7 +9,7 @@ const FORMATS = {
 
 module.exports = function (fileStat, format = 'ls') {
   if (typeof format === 'function') return format(fileStat);
-  if (!FORMATS.hasOwnProperty(format)) {
+  if (!Object.hasOwn(FORMATS, format)) {
     throw new errors.FileSystemError('Bad file stat formatter');
   }
   return FORMATS[format](fileStat);
