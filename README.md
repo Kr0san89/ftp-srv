@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/autovance/ftp-srv">
+  <a href="https://github.com/Kr0san89/ftp-srv">
     <img alt="ftp-srv" src="logo.png" width="600px"  />
   </a>
 </p>
@@ -10,16 +10,18 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/ftp-srv">
-    <img alt="npm" src="https://img.shields.io/npm/dm/ftp-srv.svg?style=for-the-badge" />
+  <a href="https://www.npmjs.com/package/@kr0san89/ftp-srv">
+    <img alt="npm" src="https://img.shields.io/npm/dm/@kr0san89/ftp-srv.svg?style=for-the-badge" />
   </a>
 
-  <a href="https://circleci.com/gh/autovance/workflows/ftp-srv/tree/master">
-    <img alt="circleci" src="https://img.shields.io/circleci/project/github/autovance/ftp-srv/master.svg?style=for-the-badge" />
+  <a href="https://github.com/Kr0san89/ftp-srv/actions/workflows/ci.yml">
+    <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Kr0san89/ftp-srv/ci.yml?branch=main&style=for-the-badge" />
   </a>
 </p>
 
 ---
+
+> This package is a maintained fork of [autovance/ftp-srv](https://github.com/autovance/ftp-srv), published as `@kr0san89/ftp-srv`.
 
 ## Overview
 `ftp-srv` is a modern and extensible FTP server designed to be simple yet configurable.
@@ -31,13 +33,13 @@
 - Promise based API
 
 ## Install
-`npm install ftp-srv --save`
+`npm install @kr0san89/ftp-srv --save`
 
 ## Usage
 
 ```js
 // Quick start, create an active ftp server.
-const FtpSrv = require('ftp-srv');
+const FtpSrv = require('@kr0san89/ftp-srv');
 
 const port=21;
 const ftpServer = new FtpSrv({
@@ -342,7 +344,7 @@ Each connection can set it's own file system based on the user.
 
 The default file system is exported and can be extended as needed:  
 ```js
-const {FtpSrv, FileSystem} = require('ftp-srv');
+const {FtpSrv, FileSystem} = require('@kr0san89/ftp-srv');
 
 class MyFileSystem extends FileSystem {
   constructor() {
