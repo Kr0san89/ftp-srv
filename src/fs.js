@@ -84,7 +84,12 @@ class FileSystem {
   write(fileName, {append = false, start = undefined} = {}) {
     const {fsPath, clientPath} = this._resolvePath(fileName);
     const stream = createWriteStream(fsPath, {flags: !append ? 'w+' : 'a+', start});
-    stream.once('error', () => fsAsync.unlink(fsPath));
+    stream.once('error', (err) => {
+      this.connection.log.error(err, 'Write stream error');
+      return fsAsync.unlink(fsPath).catch((unlinkErr) => {
+        this.connection.log.error(unlinkErr, 'Could not remove file after write error');
+      });
+    });
     stream.once('close', () => stream.end());
     return {
       stream,

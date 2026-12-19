@@ -45,7 +45,16 @@ class FtpConnection extends EventEmitter {
     this.log.trace(messages);
     const results = [];
     for (const message of messages) {
-      results.push(await this.commands.handle(message));
+      try {
+        results.push(await this.commands.handle(message));
+      } catch (err) {
+        this.log.error(err);
+        try {
+          await this.reply(500, err.message);
+        } catch (replyErr) {
+          this.log.error(replyErr);
+        }
+      }
     }
     return results;
   }
