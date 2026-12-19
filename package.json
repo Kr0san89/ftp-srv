@@ -29,10 +29,11 @@
     "verify": "eslint src/**/*.js test/**/*.js bin/**/*.js"
   },
   "dependencies": {
+    "@date-fns/utc": "^2.1.1",
     "bluebird": "^3.5.1",
     "bunyan": "^1.8.12",
+    "date-fns": "^4.4.0",
     "lodash": "^4.17.15",
-    "moment": "^2.22.1",
     "neoip": "^2.1.0",
     "uuid": "^11.0.2",
     "yargs": "^15.4.1"
