@@ -30,11 +30,18 @@ class ConnectorError extends Error {
     this.name = 'ConnectorError';
   }
 }
-
+class TimeoutError extends Error {
+  constructor(message = 'Operation timed out', code = 425) {
+    super(message);
+    this.code = code;
+    this.name = 'TimeoutError';
+  }
+}
 
 module.exports = {
   SocketError,
   FileSystemError,
   ConnectorError,
-  GeneralError
+  GeneralError,
+  TimeoutError
 };

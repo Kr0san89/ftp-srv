@@ -1,5 +1,6 @@
 const _ = require('lodash');
-const Promise = require('bluebird');
+const {attempt} = require('../../helpers/promise');
+const {TimeoutError} = require('../../errors');
 const getFileStat = require('../../helpers/file-stat');
 
 // http://cr.yp.to/ftp/list.html
@@ -15,31 +16,34 @@ module.exports = {
 
     const path = command.arg || '.';
     return this.connector.waitForConnection()
-    .tap(() => this.commandSocket.pause())
-    .then(() => Promise.try(() => this.fs.get(path)))
-    .then((stat) => stat.isDirectory() ? Promise.try(() => this.fs.list(path)) : [stat])
+    .then(() => {
+      this.commandSocket.pause();
+    })
+    .then(() => attempt(() => this.fs.get(path)))
+    .then((stat) => stat.isDirectory() ? attempt(() => this.fs.list(path)) : [stat])
     .then((files) => {
       const getFileMessage = (file) => {
         if (simple) return file.name;
         return getFileStat(file, _.get(this, 'server.options.file_format', 'ls'));
       };
 
-      return Promise.try(() => files.map((file) => {
+      return files.map((file) => {
         const message = getFileMessage(file);
         return {
           raw: true,
           message,
           socket: this.connector.socket
         };
-      }));
+      });
     })
-    .tap(() => this.reply(150))
+    .then((fileList) => this.reply(150).then(() => fileList))
     .then((fileList) => {
       if (fileList.length) return this.reply({}, ...fileList);
       return this.reply({socket: this.connector.socket, useEmptyMessage: true});
     })
-    .tap(() => this.reply(226))
-    .catch(Promise.TimeoutError, (err) => {
+    .then(() => this.reply(226))
+    .catch((err) => {
+      if (!(err instanceof TimeoutError)) throw err;
       log.error(err);
       return this.reply(425, 'No connection established');
     })

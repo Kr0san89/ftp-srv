@@ -1,7 +1,7 @@
-const Promise = require('bluebird');
 const bunyan = require('bunyan');
 const {expect} = require('chai');
 const sinon = require('sinon');
+const errors = require('../../../src/errors');
 
 const CMD = 'LIST';
 describe(CMD, function () {
@@ -165,7 +165,7 @@ describe(CMD, function () {
   });
 
   it('. // unsuccessful (timeout)', () => {
-    sandbox.stub(mockClient.connector, 'waitForConnection').returns(Promise.reject(new Promise.TimeoutError()));
+    sandbox.stub(mockClient.connector, 'waitForConnection').returns(Promise.reject(new errors.TimeoutError()));
 
     return cmdFn({log, command: {directive: CMD}})
     .then(() => {

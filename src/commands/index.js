@@ -1,5 +1,4 @@
 const _ = require('lodash');
-const Promise = require('bluebird');
 
 const REGISTRY = require('./registry');
 

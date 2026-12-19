@@ -1,4 +1,4 @@
-const Promise = require('bluebird');
+const {attempt} = require('../../helpers/promise');
 const PassiveConnector = require('../../connector/passive');
 const {isLocalIP} = require('../../helpers/is-local');
 
@@ -15,7 +15,7 @@ module.exports = {
       const {port} = server.address();
       let pasvAddress = this.server.options.pasv_url;
       if (typeof pasvAddress === "function") {
-        return Promise.try(() => pasvAddress(this.ip))
+        return attempt(() => pasvAddress(this.ip))
           .then((address) => ({address, port}));
       }
       // Allow connecting from local

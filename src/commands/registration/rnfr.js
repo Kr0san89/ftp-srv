@@ -1,4 +1,4 @@
-const Promise = require('bluebird');
+const {attempt} = require('../../helpers/promise');
 
 module.exports = {
   directive: 'RNFR',
@@ -7,7 +7,7 @@ module.exports = {
     if (!this.fs.get) return this.reply(402, 'Not supported by file system');
 
     const fileName = command.arg;
-    return Promise.try(() => this.fs.get(fileName))
+    return attempt(() => this.fs.get(fileName))
     .then(() => {
       this.renameFrom = fileName;
       return this.reply(350);

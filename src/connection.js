@@ -1,6 +1,6 @@
 const _ = require('lodash');
 const uuid = require('uuid');
-const Promise = require('bluebird');
+const {attempt} = require('./helpers/promise');
 const EventEmitter = require('events');
 
 const BaseConnector = require('./connector/base');
@@ -41,10 +41,14 @@ class FtpConnection extends EventEmitter {
     });
   }
 
-  _handleData(data) {
+  async _handleData(data) {
     const messages = _.compact(data.toString(this.encoding).split('\r\n'));
     this.log.trace(messages);
-    return Promise.mapSeries(messages, (message) => this.commands.handle(message));
+    const results = [];
+    for (const message of messages) {
+      results.push(await this.commands.handle(message));
+    }
+    return results;
   }
 
   get ip() {
@@ -76,7 +80,7 @@ class FtpConnection extends EventEmitter {
   }
 
   login(username, password) {
-    return Promise.try(() => {
+    return attempt(() => {
       const loginListeners = this.server.listeners('login');
       if (!loginListeners || !loginListeners.length) {
         if (!this.server.options.anonymous) throw new errors.GeneralError('No "login" listener setup', 500);
@@ -97,7 +101,7 @@ class FtpConnection extends EventEmitter {
       if (typeof options === 'number') options = {code: options}; // allow passing in code as first param
       if (!Array.isArray(letters)) letters = [letters];
       if (!letters.length) letters = [{}];
-      return Promise.map(letters, (promise, index) => {
+      return Promise.all(letters.map((promise, index) => {
         return Promise.resolve(promise)
         .then((letter) => {
           if (!letter) letter = {};
@@ -122,7 +126,7 @@ class FtpConnection extends EventEmitter {
             return letter;
           });
         });
-      });
+      }));
     };
 
     const processLetter = (letter) => {
@@ -144,9 +148,13 @@ class FtpConnection extends EventEmitter {
     };
 
     return satisfyParameters()
-    .then((satisfiedLetters) => Promise.mapSeries(satisfiedLetters, (letter, index) => {
-      return processLetter(letter, index);
-    }))
+    .then(async (satisfiedLetters) => {
+      const results = [];
+      for (const [index, letter] of satisfiedLetters.entries()) {
+        results.push(await processLetter(letter, index));
+      }
+      return results;
+    })
     .catch((error) => {
         this.log.error('Satisfy Parameters Error', { error: error.message });
     });

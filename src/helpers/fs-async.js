@@ -1,5 +1,4 @@
-const fs = require('fs');
-const {promisify} = require('bluebird');
+const {promises: fs} = require('fs');
 
 const methods = [
   'stat',
@@ -13,6 +12,6 @@ const methods = [
 ];
 
 module.exports = methods.reduce((obj, method) => {
-  obj[method] = promisify(fs[method]);
+  obj[method] = fs[method];
   return obj;
 }, {});

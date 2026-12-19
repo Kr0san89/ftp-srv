@@ -78,6 +78,14 @@ export class ConnectorError extends Error {
   constructor(message: string, code?: number);
 }
 
+export class TimeoutError extends Error {
+  /**
+   * @param message Default value is `Operation timed out`.
+   * @param code Default value is `425`.
+   */
+  constructor(message?: string, code?: number);
+}
+
 export class FtpConnection extends EventEmitter {
 	server: FtpServer;
 	id: string;

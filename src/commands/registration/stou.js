@@ -1,4 +1,4 @@
-const Promise = require('bluebird');
+const {attempt} = require('../../helpers/promise');
 const {handler: stor} = require('./stor');
 
 module.exports = {
@@ -8,8 +8,8 @@ module.exports = {
     if (!this.fs.get || !this.fs.getUniqueName) return this.reply(402, 'Not supported by file system');
 
     const fileName = args.command.arg;
-    return Promise.try(() => this.fs.get(fileName))
-    .then(() => Promise.try(() => this.fs.getUniqueName(fileName)))
+    return attempt(() => this.fs.get(fileName))
+    .then(() => attempt(() => this.fs.getUniqueName(fileName)))
     .catch(() => fileName)
     .then((name) => {
       args.command.arg = name;

@@ -1,4 +1,5 @@
-const Promise = require('bluebird');
+const {attempt} = require('../../helpers/promise');
+const {TimeoutError} = require('../../errors');
 
 module.exports = {
   directive: 'RETR',
@@ -9,8 +10,10 @@ module.exports = {
     const filePath = command.arg;
 
     return this.connector.waitForConnection()
-    .tap(() => this.commandSocket.pause())
-    .then(() => Promise.try(() => this.fs.read(filePath, {start: this.restByteCount})))
+    .then(() => {
+      this.commandSocket.pause();
+    })
+    .then(() => attempt(() => this.fs.read(filePath, {start: this.restByteCount})))
     .then((fsResponse) => {
       let {stream, clientPath} = fsResponse;
       if (!stream && !clientPath) {
@@ -41,11 +44,12 @@ module.exports = {
 
       return this.reply(150).then(() => stream.resume() && this.connector.socket.resume())
       .then(() => eventsPromise)
-      .tap(() => this.emit('RETR', null, serverPath))
+      .then(() => this.emit('RETR', null, serverPath))
       .then(() => this.reply(226, clientPath))
       .then(() => stream.destroy && stream.destroy());
     })
-    .catch(Promise.TimeoutError, (err) => {
+    .catch((err) => {
+      if (!(err instanceof TimeoutError)) throw err;
       log.error(err);
       return this.reply(425, 'No connection established');
     })

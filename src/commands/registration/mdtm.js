@@ -1,4 +1,4 @@
-const Promise = require('bluebird');
+const {attempt} = require('../../helpers/promise');
 const {format} = require('date-fns');
 const {UTCDate} = require('@date-fns/utc');
 
@@ -8,7 +8,7 @@ module.exports = {
     if (!this.fs) return this.reply(550, 'File system not instantiated');
     if (!this.fs.get) return this.reply(402, 'Not supported by file system');
 
-    return Promise.try(() => this.fs.get(command.arg))
+    return attempt(() => this.fs.get(command.arg))
     .then((fileStat) => {
       const modificationTime = format(new UTCDate(fileStat.mtime), 'yyyyMMddHHmmss.SSS');
       return this.reply(213, modificationTime);

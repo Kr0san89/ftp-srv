@@ -1,4 +1,4 @@
-const Promise = require('bluebird');
+const {attempt} = require('../../helpers/promise');
 
 module.exports = {
   directive: 'RNTO',
@@ -11,11 +11,9 @@ module.exports = {
     const from = this.renameFrom;
     const to = command.arg;
 
-    return Promise.try(() => this.fs.rename(from, to))
-    .then(() => {
-      return this.reply(250);
-    })
-    .tap(() => this.emit('RNTO', null, to))
+    return attempt(() => this.fs.rename(from, to))
+    .then(() => this.reply(250))
+    .then(() => this.emit('RNTO', null, to))
     .catch((err) => {
       log.error(err);
       this.emit('RNTO', err);

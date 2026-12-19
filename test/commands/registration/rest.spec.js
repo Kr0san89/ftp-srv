@@ -1,6 +1,5 @@
 const {expect} = require('chai');
 const sinon = require('sinon');
-const Promise = require('bluebird');
 
 const CMD = 'REST';
 describe(CMD, function () {
