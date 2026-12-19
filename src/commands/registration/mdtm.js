@@ -1,5 +1,6 @@
 const Promise = require('bluebird');
-const moment = require('moment');
+const {format} = require('date-fns');
+const {UTCDate} = require('@date-fns/utc');
 
 module.exports = {
   directive: 'MDTM',
@@ -9,7 +10,7 @@ module.exports = {
 
     return Promise.try(() => this.fs.get(command.arg))
     .then((fileStat) => {
-      const modificationTime = moment.utc(fileStat.mtime).format('YYYYMMDDHHmmss.SSS');
+      const modificationTime = format(new UTCDate(fileStat.mtime), 'yyyyMMddHHmmss.SSS');
       return this.reply(213, modificationTime);
     })
     .catch((err) => {
