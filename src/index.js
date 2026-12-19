@@ -64,7 +64,7 @@ class FtpServer extends EventEmitter {
 
     this.server = (this.isTLS ? tls : net).createServer(serverOptions, serverConnectionHandler);
     this.server.on('error', (err) => {
-      this.log.error(err, '[Event] error');
+      this.log.error('[Event] error', err);
       this.emit('server-error', {error: err});
     });
     
@@ -91,11 +91,11 @@ class FtpServer extends EventEmitter {
       this.server.listen(this.url.port, this.url.hostname, (err) => {
         this.server.removeListener('error', reject);
         if (err) return reject(err);
-        this.log.info({
+        this.log.info('Listening', {
           protocol: this.url.protocol.replace(/\W/g, ''),
           ip: this.url.hostname,
           port: this.url.port
-        }, 'Listening');
+        });
         resolve('Listening');
       });
     });
@@ -138,7 +138,7 @@ class FtpServer extends EventEmitter {
       try {
         client.close(0);
       } catch (err) {
-        this.log.error(err, 'Error closing connection', {id});
+        this.log.error('Error closing connection', {id}, err);
       }
       
       resolve('Disconnected');
@@ -159,7 +159,7 @@ class FtpServer extends EventEmitter {
     .then(() => new Promise((resolve) => {
       this.server.close((err) => {
         this.log.info('Server closing...');
-        if (err) this.log.error(err, 'Error closing server');
+        if (err) this.log.error('Error closing server', err);
         resolve('Closed');
       });
     }))

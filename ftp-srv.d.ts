@@ -86,10 +86,24 @@ export class TimeoutError extends Error {
   constructor(message?: string, code?: number);
 }
 
+/**
+ * Logger contract. The default logger is a thin console wrapper:
+ * `info`, `warn` and `error` print (with the `child` bindings as prefix),
+ * `trace` and `debug` are no-ops.
+ */
+export interface Logger {
+  trace(message?: any, ...optionalParams: any[]): void;
+  debug(message?: any, ...optionalParams: any[]): void;
+  info(message?: any, ...optionalParams: any[]): void;
+  warn(message?: any, ...optionalParams: any[]): void;
+  error(message?: any, ...optionalParams: any[]): void;
+  child(bindings: Record<string, any>): Logger;
+}
+
 export class FtpConnection extends EventEmitter {
 	server: FtpServer;
 	id: string;
-	log: any;
+	log: Logger;
 	transferType: string;
 	encoding: string;
 	bufferSize: boolean;
@@ -114,7 +128,7 @@ export interface FtpServerOptions {
     blacklist?: Array<string>,
     whitelist?: Array<string>,
     file_format?: (stat: Stats) => string | Promise<string> | "ls" | "ep",
-	log?: any,
+	log?: Logger,
 	timeout?: number
 }
 
