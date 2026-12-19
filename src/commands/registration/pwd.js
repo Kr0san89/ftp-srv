@@ -1,21 +1,19 @@
-const {attempt} = require('../../helpers/promise');
 const escapePath = require('../../helpers/escape-path');
 
 module.exports = {
   directive: ['PWD', 'XPWD'],
-  handler: function ({log} = {}) {
+  handler: async function ({log} = {}) {
     if (!this.fs) return this.reply(550, 'File system not instantiated');
     if (!this.fs.currentDirectory) return this.reply(402, 'Not supported by file system');
 
-    return attempt(() => this.fs.currentDirectory())
-    .then((cwd) => {
+    try {
+      const cwd = await this.fs.currentDirectory();
       const path = cwd ? `"${escapePath(cwd)}"` : undefined;
-      return this.reply(257, path);
-    })
-    .catch((err) => {
+      return await this.reply(257, path);
+    } catch (err) {
       log.error(err);
       return this.reply(550, err.message);
-    });
+    }
   },
   syntax: '{{cmd}}',
   description: 'Print current working directory'

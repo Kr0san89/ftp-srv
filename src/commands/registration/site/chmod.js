@@ -1,17 +1,14 @@
-const {attempt} = require('../../../helpers/promise');
-
-module.exports = function ({log, command} = {}) {
+module.exports = async function ({log, command} = {}) {
   if (!this.fs) return this.reply(550, 'File system not instantiated');
   if (!this.fs.chmod) return this.reply(402, 'Not supported by file system');
 
   const [mode, ...fileNameParts] = command.arg.split(' ');
   const fileName = fileNameParts.join(' ');
-  return attempt(() => this.fs.chmod(fileName, parseInt(mode, 8)))
-  .then(() => {
-    return this.reply(200);
-  })
-  .catch((err) => {
+  try {
+    await this.fs.chmod(fileName, parseInt(mode, 8));
+    return await this.reply(200);
+  } catch (err) {
     log.error(err);
     return this.reply(500);
-  });
+  }
 };

@@ -1,6 +1,5 @@
 const _ = require('lodash');
 const uuid = require('uuid');
-const {attempt} = require('./helpers/promise');
 const EventEmitter = require('events');
 
 const BaseConnector = require('./connector/base');
@@ -79,21 +78,19 @@ class FtpConnection extends EventEmitter {
       .then(() => this.commandSocket && this.commandSocket.destroy());
   }
 
-  login(username, password) {
-    return attempt(() => {
-      const loginListeners = this.server.listeners('login');
-      if (!loginListeners || !loginListeners.length) {
-        if (!this.server.options.anonymous) throw new errors.GeneralError('No "login" listener setup', 500);
-      } else {
-        return this.server.emitPromise('login', {connection: this, username, password});
-      }
-    })
-    .then(({root, cwd, fs, blacklist = [], whitelist = []} = {}) => {
-      this.authenticated = true;
-      this.commands.blacklist = _.concat(this.commands.blacklist, blacklist);
-      this.commands.whitelist = _.concat(this.commands.whitelist, whitelist);
-      this.fs = fs || new FileSystem(this, {root, cwd});
-    });
+  async login(username, password) {
+    const loginListeners = this.server.listeners('login');
+    let result;
+    if (!loginListeners || !loginListeners.length) {
+      if (!this.server.options.anonymous) throw new errors.GeneralError('No "login" listener setup', 500);
+    } else {
+      result = await this.server.emitPromise('login', {connection: this, username, password});
+    }
+    const {root, cwd, fs, blacklist = [], whitelist = []} = result || {};
+    this.authenticated = true;
+    this.commands.blacklist = _.concat(this.commands.blacklist, blacklist);
+    this.commands.whitelist = _.concat(this.commands.whitelist, whitelist);
+    this.fs = fs || new FileSystem(this, {root, cwd});
   }
 
   reply(options = {}, ...letters) {

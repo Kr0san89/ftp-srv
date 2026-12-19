@@ -1,41 +1,37 @@
 const _ = require('lodash');
-const {attempt} = require('../../helpers/promise');
 const getFileStat = require('../../helpers/file-stat');
 
 module.exports = {
   directive: 'STAT',
-  handler: function (args = {}) {
+  handler: async function (args = {}) {
     const {log, command} = args;
     const path = _.get(command, 'arg');
     if (path) {
       if (!this.fs) return this.reply(550, 'File system not instantiated');
       if (!this.fs.get) return this.reply(402, 'Not supported by file system');
 
-      return attempt(() => this.fs.get(path))
-      .then((stat) => {
+      try {
+        const stat = await this.fs.get(path);
+        let code;
+        let fileStats;
         if (stat.isDirectory()) {
-          if (!this.fs.list) return this.reply(402, 'Not supported by file system');
-
-          return attempt(() => this.fs.list(path))
-          .then((stats) => [213, stats]);
+          if (!this.fs.list) return await this.reply(402, 'Not supported by file system');
+          code = 213;
+          fileStats = await this.fs.list(path);
+        } else {
+          code = 212;
+          fileStats = [stat];
         }
-        return [212, [stat]];
-      })
-      .then(([code, fileStats]) => {
-        const messages = fileStats.map((file) => {
-          const message = getFileStat(file, _.get(this, 'server.options.file_format', 'ls'));
-          return {
-            raw: true,
-            message
-          };
-        });
-        return [code, messages];
-      })
-      .then(([code, messages]) => this.reply(code, 'Status begin', ...messages, 'Status end'))
-      .catch((err) => {
+
+        const messages = fileStats.map((file) => ({
+          raw: true,
+          message: getFileStat(file, _.get(this, 'server.options.file_format', 'ls'))
+        }));
+        return await this.reply(code, 'Status begin', ...messages, 'Status end');
+      } catch (err) {
         log.error(err);
         return this.reply(450, err.message);
-      });
+      }
     } else {
       return this.reply(211, 'Status OK');
     }

@@ -1,21 +1,19 @@
-const {attempt} = require('../../helpers/promise');
 const {TimeoutError} = require('../../errors');
 
 module.exports = {
   directive: 'STOR',
-  handler: function ({log, command} = {}) {
+  handler: async function ({log, command} = {}) {
     if (!this.fs) return this.reply(550, 'File system not instantiated');
     if (!this.fs.write) return this.reply(402, 'Not supported by file system');
 
     const append = command.directive === 'APPE';
     const fileName = command.arg;
 
-    return this.connector.waitForConnection()
-    .then(() => {
+    try {
+      await this.connector.waitForConnection();
       this.commandSocket.pause();
-    })
-    .then(() => attempt(() => this.fs.write(fileName, {append, start: this.restByteCount})))
-    .then((fsResponse) => {
+
+      const fsResponse = await this.fs.write(fileName, {append, start: this.restByteCount});
       let {stream, clientPath} = fsResponse;
       if (!stream && !clientPath) {
         stream = fsResponse;
@@ -51,26 +49,24 @@ module.exports = {
 
       this.restByteCount = 0;
 
-      return this.reply(150).then(() => this.connector.socket && this.connector.socket.resume())
-      .then(() => Promise.all([streamPromise, socketPromise]))
-      .then(() => this.emit('STOR', null, serverPath))
-      .then(() => this.reply(226, clientPath))
-      .then(() => stream.destroy && stream.destroy());
-    })
-    .catch((err) => {
-      if (!(err instanceof TimeoutError)) throw err;
+      await this.reply(150);
+      if (this.connector.socket) this.connector.socket.resume();
+      await Promise.all([streamPromise, socketPromise]);
+      this.emit('STOR', null, serverPath);
+      await this.reply(226, clientPath);
+      if (stream.destroy) stream.destroy();
+    } catch (err) {
       log.error(err);
-      return this.reply(425, 'No connection established');
-    })
-    .catch((err) => {
-      log.error(err);
-      this.emit('STOR', err);
-      return this.reply(550, err.message);
-    })
-    .then(() => {
+      if (err instanceof TimeoutError) {
+        await this.reply(425, 'No connection established');
+      } else {
+        this.emit('STOR', err);
+        await this.reply(550, err.message);
+      }
+    } finally {
       this.connector.end();
       this.commandSocket.resume();
-    });
+    }
   },
   syntax: '{{cmd}} <path>',
   description: 'Store data as a file at the server site'
