@@ -92,11 +92,11 @@ export class TimeoutError extends Error {
  * `trace` and `debug` are no-ops.
  */
 export interface Logger {
-  trace(message?: any, ...optionalParams: any[]): void;
-  debug(message?: any, ...optionalParams: any[]): void;
-  info(message?: any, ...optionalParams: any[]): void;
-  warn(message?: any, ...optionalParams: any[]): void;
-  error(message?: any, ...optionalParams: any[]): void;
+  trace(message: string | Error, ...optionalParams: any[]): void;
+  debug(message: string | Error, ...optionalParams: any[]): void;
+  info(message: string | Error, ...optionalParams: any[]): void;
+  warn(message: string | Error, ...optionalParams: any[]): void;
+  error(message: string | Error, ...optionalParams: any[]): void;
   child(bindings: Record<string, any>): Logger;
 }
 

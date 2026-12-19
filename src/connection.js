@@ -42,7 +42,7 @@ class FtpConnection extends EventEmitter {
 
   async _handleData(data) {
     const messages = _.compact(data.toString(this.encoding).split('\r\n'));
-    this.log.trace(messages);
+    this.log.trace('Received data', {messages});
     const results = [];
     for (const message of messages) {
       try {
