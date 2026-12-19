@@ -40,6 +40,9 @@ module.exports = {
 
       this.restByteCount = 0;
 
+      // Attach a handler now so a rejection during the 150 reply is not unhandled
+      eventsPromise.catch(() => {});
+
       await this.reply(150);
       if (stream.resume()) this.connector.socket.resume();
       await eventsPromise;

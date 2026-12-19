@@ -49,9 +49,12 @@ module.exports = {
 
       this.restByteCount = 0;
 
+      const transferPromise = Promise.all([streamPromise, socketPromise]);
+      transferPromise.catch(() => {});
+
       await this.reply(150);
       if (this.connector.socket) this.connector.socket.resume();
-      await Promise.all([streamPromise, socketPromise]);
+      await transferPromise;
       this.emit('STOR', null, serverPath);
       await this.reply(226, clientPath);
       if (stream.destroy) stream.destroy();
