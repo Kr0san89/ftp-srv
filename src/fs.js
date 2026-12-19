@@ -87,6 +87,7 @@ class FileSystem {
     stream.once('error', (err) => {
       this.connection.log.error(err, 'Write stream error');
       return fsAsync.unlink(fsPath).catch((unlinkErr) => {
+        if (unlinkErr.code === 'ENOENT') return;
         this.connection.log.error(unlinkErr, 'Could not remove file after write error');
       });
     });
