@@ -158,7 +158,7 @@ __Allowable values:__
 
 #### `log`
 Any object with `trace`, `debug`, `info`, `warn`, `error` and `child(bindings)` methods, e.g. a bunyan or pino instance.  
-__Default:__ a thin wrapper around `console`
+__Default:__ a thin wrapper around `console` that prints `info`, `warn` and `error` only; `trace` and `debug` are not printed. Pass your own logger to get them.
 
 #### `timeout`
 Sets the timeout (in ms) after that an idle connection is closed by the server  
