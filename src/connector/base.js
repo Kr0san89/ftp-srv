@@ -1,4 +1,3 @@
-const Promise = require('bluebird');
 const errors = require('../errors');
 
 class Connector {

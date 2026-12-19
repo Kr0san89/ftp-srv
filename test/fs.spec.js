@@ -1,6 +1,5 @@
 const {expect} = require('chai');
 const nodePath = require('path');
-const Promise = require('bluebird');
 
 const FileSystem = require('../src/fs');
 const errors = require('../src/errors');
@@ -27,7 +26,7 @@ describe('FileSystem', function () {
     });
 
     it('handles error', function () {
-      return Promise.try(() => ovFs.chdir())
+      return Promise.resolve().then(() => ovFs.chdir())
       .catch((err) => {
         expect(err).to.be.instanceof(errors.FileSystemError);
       });

@@ -1,6 +1,5 @@
 const _ = require('lodash');
 const uuid = require('uuid');
-const Promise = require('bluebird');
 const EventEmitter = require('events');
 
 const BaseConnector = require('./connector/base');
@@ -41,10 +40,23 @@ class FtpConnection extends EventEmitter {
     });
   }
 
-  _handleData(data) {
+  async _handleData(data) {
     const messages = _.compact(data.toString(this.encoding).split('\r\n'));
     this.log.trace(messages);
-    return Promise.mapSeries(messages, (message) => this.commands.handle(message));
+    const results = [];
+    for (const message of messages) {
+      try {
+        results.push(await this.commands.handle(message));
+      } catch (err) {
+        this.log.error(err);
+        try {
+          await this.reply(500, err.message);
+        } catch (replyErr) {
+          this.log.error(replyErr);
+        }
+      }
+    }
+    return results;
   }
 
   get ip() {
@@ -75,21 +87,19 @@ class FtpConnection extends EventEmitter {
       .then(() => this.commandSocket && this.commandSocket.destroy());
   }
 
-  login(username, password) {
-    return Promise.try(() => {
-      const loginListeners = this.server.listeners('login');
-      if (!loginListeners || !loginListeners.length) {
-        if (!this.server.options.anonymous) throw new errors.GeneralError('No "login" listener setup', 500);
-      } else {
-        return this.server.emitPromise('login', {connection: this, username, password});
-      }
-    })
-    .then(({root, cwd, fs, blacklist = [], whitelist = []} = {}) => {
-      this.authenticated = true;
-      this.commands.blacklist = _.concat(this.commands.blacklist, blacklist);
-      this.commands.whitelist = _.concat(this.commands.whitelist, whitelist);
-      this.fs = fs || new FileSystem(this, {root, cwd});
-    });
+  async login(username, password) {
+    const loginListeners = this.server.listeners('login');
+    let result;
+    if (!loginListeners || !loginListeners.length) {
+      if (!this.server.options.anonymous) throw new errors.GeneralError('No "login" listener setup', 500);
+    } else {
+      result = await this.server.emitPromise('login', {connection: this, username, password});
+    }
+    const {root, cwd, fs, blacklist = [], whitelist = []} = result || {};
+    this.authenticated = true;
+    this.commands.blacklist = _.concat(this.commands.blacklist, blacklist);
+    this.commands.whitelist = _.concat(this.commands.whitelist, whitelist);
+    this.fs = fs || new FileSystem(this, {root, cwd});
   }
 
   reply(options = {}, ...letters) {
@@ -97,7 +107,7 @@ class FtpConnection extends EventEmitter {
       if (typeof options === 'number') options = {code: options}; // allow passing in code as first param
       if (!Array.isArray(letters)) letters = [letters];
       if (!letters.length) letters = [{}];
-      return Promise.map(letters, (promise, index) => {
+      return Promise.all(letters.map((promise, index) => {
         return Promise.resolve(promise)
         .then((letter) => {
           if (!letter) letter = {};
@@ -122,7 +132,7 @@ class FtpConnection extends EventEmitter {
             return letter;
           });
         });
-      });
+      }));
     };
 
     const processLetter = (letter) => {
@@ -144,9 +154,13 @@ class FtpConnection extends EventEmitter {
     };
 
     return satisfyParameters()
-    .then((satisfiedLetters) => Promise.mapSeries(satisfiedLetters, (letter, index) => {
-      return processLetter(letter, index);
-    }))
+    .then(async (satisfiedLetters) => {
+      const results = [];
+      for (const [index, letter] of satisfiedLetters.entries()) {
+        results.push(await processLetter(letter, index));
+      }
+      return results;
+    })
     .catch((error) => {
         this.log.error('Satisfy Parameters Error', { error: error.message });
     });

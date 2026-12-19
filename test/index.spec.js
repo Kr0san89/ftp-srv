@@ -2,7 +2,6 @@
 const {expect} = require('chai');
 const sinon = require('sinon');
 const bunyan = require('bunyan');
-const Promise = require('bluebird');
 const _ = require('lodash');
 const fs = require('fs');
 const nodePath = require('path');

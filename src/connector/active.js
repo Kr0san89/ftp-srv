@@ -1,9 +1,10 @@
 const {Socket} = require('net');
 const tls = require('tls');
 const ip = require('neoip');
-const Promise = require('bluebird');
+const {setTimeout: sleep} = require('timers/promises');
 const Connector = require('./base');
-const {SocketError} = require('../errors');
+const errors = require('../errors');
+const {SocketError} = errors;
 
 class Active extends Connector {
   constructor(connection) {
@@ -11,16 +12,13 @@ class Active extends Connector {
     this.type = 'active';
   }
 
-  waitForConnection({timeout = 5000, delay = 250} = {}) {
-    const checkSocket = () => {
-      if (this.dataSocket && this.dataSocket.connected) {
-        return Promise.resolve(this.dataSocket);
-      }
-      return Promise.resolve().delay(delay)
-      .then(() => checkSocket());
-    };
-
-    return checkSocket().timeout(timeout);
+  async waitForConnection({timeout = 5000, delay = 250} = {}) {
+    const deadline = Date.now() + timeout;
+    while (!(this.dataSocket && this.dataSocket.connected)) {
+      if (Date.now() >= deadline) throw new errors.TimeoutError();
+      await sleep(delay);
+    }
+    return this.dataSocket;
   }
 
   setupConnection(host, port, family = 4) {

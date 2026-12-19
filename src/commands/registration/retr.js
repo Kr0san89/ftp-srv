@@ -1,17 +1,18 @@
-const Promise = require('bluebird');
+const {TimeoutError} = require('../../errors');
 
 module.exports = {
   directive: 'RETR',
-  handler: function ({log, command} = {}) {
+  handler: async function ({log, command} = {}) {
     if (!this.fs) return this.reply(550, 'File system not instantiated');
     if (!this.fs.read) return this.reply(402, 'Not supported by file system');
 
     const filePath = command.arg;
 
-    return this.connector.waitForConnection()
-    .tap(() => this.commandSocket.pause())
-    .then(() => Promise.try(() => this.fs.read(filePath, {start: this.restByteCount})))
-    .then((fsResponse) => {
+    try {
+      await this.connector.waitForConnection();
+      this.commandSocket.pause();
+
+      const fsResponse = await this.fs.read(filePath, {start: this.restByteCount});
       let {stream, clientPath} = fsResponse;
       if (!stream && !clientPath) {
         stream = fsResponse;
@@ -39,25 +40,27 @@ module.exports = {
 
       this.restByteCount = 0;
 
-      return this.reply(150).then(() => stream.resume() && this.connector.socket.resume())
-      .then(() => eventsPromise)
-      .tap(() => this.emit('RETR', null, serverPath))
-      .then(() => this.reply(226, clientPath))
-      .then(() => stream.destroy && stream.destroy());
-    })
-    .catch(Promise.TimeoutError, (err) => {
+      // Attach a handler now so a rejection during the 150 reply is not unhandled
+      eventsPromise.catch(() => {});
+
+      await this.reply(150);
+      if (stream.resume()) this.connector.socket.resume();
+      await eventsPromise;
+      this.emit('RETR', null, serverPath);
+      await this.reply(226, clientPath);
+      if (stream.destroy) stream.destroy();
+    } catch (err) {
       log.error(err);
-      return this.reply(425, 'No connection established');
-    })
-    .catch((err) => {
-      log.error(err);
-      this.emit('RETR', err);
-      return this.reply(551, err.message);
-    })
-    .then(() => {
+      if (err instanceof TimeoutError) {
+        await this.reply(425, 'No connection established');
+      } else {
+        this.emit('RETR', err);
+        await this.reply(551, err.message);
+      }
+    } finally {
       this.connector.end();
       this.commandSocket.resume();
-    });
+    }
   },
   syntax: '{{cmd}} <path>',
   description: 'Retrieve a copy of the file'

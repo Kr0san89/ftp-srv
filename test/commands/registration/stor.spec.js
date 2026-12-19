@@ -1,7 +1,7 @@
-const Promise = require('bluebird');
 const bunyan = require('bunyan');
 const {expect} = require('chai');
 const sinon = require('sinon');
+const errors = require('../../../src/errors');
 const EventEmitter = require('events');
 
 const CMD = 'STOR';
@@ -60,7 +60,7 @@ describe(CMD, function () {
 
   it('// unsuccessful | connector times out', () => {
     sandbox.stub(mockClient.connector, 'waitForConnection').callsFake(function () {
-      return Promise.reject(new Promise.TimeoutError());
+      return Promise.reject(new errors.TimeoutError());
     });
 
     return cmdFn({log, command: {arg: 'test.txt'}})

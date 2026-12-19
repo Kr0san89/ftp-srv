@@ -1,18 +1,19 @@
-const Promise = require('bluebird');
+const {TimeoutError} = require('../../errors');
 
 module.exports = {
   directive: 'STOR',
-  handler: function ({log, command} = {}) {
+  handler: async function ({log, command} = {}) {
     if (!this.fs) return this.reply(550, 'File system not instantiated');
     if (!this.fs.write) return this.reply(402, 'Not supported by file system');
 
     const append = command.directive === 'APPE';
     const fileName = command.arg;
 
-    return this.connector.waitForConnection()
-    .tap(() => this.commandSocket.pause())
-    .then(() => Promise.try(() => this.fs.write(fileName, {append, start: this.restByteCount})))
-    .then((fsResponse) => {
+    try {
+      await this.connector.waitForConnection();
+      this.commandSocket.pause();
+
+      const fsResponse = await this.fs.write(fileName, {append, start: this.restByteCount});
       let {stream, clientPath} = fsResponse;
       if (!stream && !clientPath) {
         stream = fsResponse;
@@ -48,25 +49,27 @@ module.exports = {
 
       this.restByteCount = 0;
 
-      return this.reply(150).then(() => this.connector.socket && this.connector.socket.resume())
-      .then(() => Promise.all([streamPromise, socketPromise]))
-      .tap(() => this.emit('STOR', null, serverPath))
-      .then(() => this.reply(226, clientPath))
-      .then(() => stream.destroy && stream.destroy());
-    })
-    .catch(Promise.TimeoutError, (err) => {
+      const transferPromise = Promise.all([streamPromise, socketPromise]);
+      transferPromise.catch(() => {});
+
+      await this.reply(150);
+      if (this.connector.socket) this.connector.socket.resume();
+      await transferPromise;
+      this.emit('STOR', null, serverPath);
+      await this.reply(226, clientPath);
+      if (stream.destroy) stream.destroy();
+    } catch (err) {
       log.error(err);
-      return this.reply(425, 'No connection established');
-    })
-    .catch((err) => {
-      log.error(err);
-      this.emit('STOR', err);
-      return this.reply(550, err.message);
-    })
-    .then(() => {
+      if (err instanceof TimeoutError) {
+        await this.reply(425, 'No connection established');
+      } else {
+        this.emit('STOR', err);
+        await this.reply(550, err.message);
+      }
+    } finally {
       this.connector.end();
       this.commandSocket.resume();
-    });
+    }
   },
   syntax: '{{cmd}} <path>',
   description: 'Store data as a file at the server site'

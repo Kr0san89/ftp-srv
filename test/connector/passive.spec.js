@@ -2,11 +2,11 @@
 const {expect} = require('chai');
 const sinon = require('sinon');
 
-const Promise = require('bluebird');
 const net = require('net');
 const bunyan = require('bunyan');
 
 const PassiveConnector = require('../../src/connector/passive');
+const errors = require('../../src/errors');
 const {getNextPortFactory} = require('../../src/helpers/find-port');
 
 describe('Connector - Passive //', function () {
@@ -36,6 +36,16 @@ describe('Connector - Passive //', function () {
   });
   afterEach(() => {
     sandbox.restore();
+  });
+
+  it('rejects with TimeoutError when no client connects in time', function () {
+    const passive = new PassiveConnector(mockConnection);
+    return passive.setupServer()
+    .then(() => passive.waitForConnection({timeout: 100, delay: 10}))
+    .then(() => { throw new Error('should have rejected'); }, (err) => {
+      expect(err).to.be.instanceof(errors.TimeoutError);
+    })
+    .then(() => passive.closeServer());
   });
 
   it('cannot wait for connection with no server', function (done) {

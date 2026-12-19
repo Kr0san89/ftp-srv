@@ -1,7 +1,6 @@
 const _ = require('lodash');
 const nodePath = require('path');
 const uuid = require('uuid');
-const Promise = require('bluebird');
 const {createReadStream, createWriteStream, constants} = require('fs');
 const fsAsync = require('./helpers/fs-async');
 const errors = require('./errors');
@@ -57,7 +56,7 @@ class FileSystem {
     const {fsPath} = this._resolvePath(path);
     return fsAsync.readdir(fsPath)
     .then((fileNames) => {
-      return Promise.map(fileNames, (fileName) => {
+      return Promise.all(fileNames.map((fileName) => {
         const filePath = nodePath.join(fsPath, fileName);
         return fsAsync.access(filePath, constants.F_OK)
         .then(() => {
@@ -65,7 +64,7 @@ class FileSystem {
           .then((stat) => _.set(stat, 'name', fileName));
         })
         .catch(() => null);
-      });
+      }));
     })
     .then(_.compact);
   }
@@ -73,7 +72,7 @@ class FileSystem {
   chdir(path = '.') {
     const {fsPath, clientPath} = this._resolvePath(path);
     return fsAsync.stat(fsPath)
-    .tap((stat) => {
+    .then((stat) => {
       if (!stat.isDirectory()) throw new errors.FileSystemError('Not a valid directory');
     })
     .then(() => {
@@ -85,7 +84,13 @@ class FileSystem {
   write(fileName, {append = false, start = undefined} = {}) {
     const {fsPath, clientPath} = this._resolvePath(fileName);
     const stream = createWriteStream(fsPath, {flags: !append ? 'w+' : 'a+', start});
-    stream.once('error', () => fsAsync.unlink(fsPath));
+    stream.once('error', (err) => {
+      this.connection.log.error(err, 'Write stream error');
+      return fsAsync.unlink(fsPath).catch((unlinkErr) => {
+        if (unlinkErr.code === 'ENOENT') return;
+        this.connection.log.error(unlinkErr, 'Could not remove file after write error');
+      });
+    });
     stream.once('close', () => stream.end());
     return {
       stream,
@@ -96,7 +101,7 @@ class FileSystem {
   read(fileName, {start = undefined} = {}) {
     const {fsPath, clientPath} = this._resolvePath(fileName);
     return fsAsync.stat(fsPath)
-    .tap((stat) => {
+    .then((stat) => {
       if (stat.isDirectory()) throw new errors.FileSystemError('Cannot read a directory');
     })
     .then(() => {

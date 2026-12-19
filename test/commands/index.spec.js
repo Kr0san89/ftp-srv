@@ -1,5 +1,4 @@
 const {expect} = require('chai');
-const Promise = require('bluebird');
 const bunyan = require('bunyan');
 const sinon = require('sinon');
 
