@@ -3,7 +3,7 @@ const {expect} = require('chai');
 const sinon = require('sinon');
 
 const net = require('net');
-const bunyan = require('bunyan');
+const {createConsoleLogger} = require('../../src/helpers/logger');
 
 const PassiveConnector = require('../../src/connector/passive');
 const errors = require('../../src/errors');
@@ -15,7 +15,7 @@ describe('Connector - Passive //', function () {
     reply: () => Promise.resolve({}),
     close: () => Promise.resolve({}),
     encoding: 'utf8',
-    log: bunyan.createLogger({name: 'passive-test'}),
+    log: createConsoleLogger(),
     commandSocket: {
       remoteAddress: '::ffff:127.0.0.1'
     },
