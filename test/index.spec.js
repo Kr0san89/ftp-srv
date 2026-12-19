@@ -1,7 +1,7 @@
 /* eslint no-unused-expressions: 0 */
 const {expect} = require('chai');
 const sinon = require('sinon');
-const bunyan = require('bunyan');
+const {createConsoleLogger} = require('../src/helpers/logger');
 const _ = require('lodash');
 const fs = require('fs');
 const nodePath = require('path');
@@ -14,7 +14,7 @@ describe('Integration', function () {
 
   let client;
   let sandbox;
-  let log = bunyan.createLogger({name: 'test-runner'});
+  let log = createConsoleLogger();
   let server;
 
   let connection;
