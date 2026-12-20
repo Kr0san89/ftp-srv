@@ -1,5 +1,3 @@
-const _ = require('lodash');
-
 const OPTIONS = {
   UTF8: utf8,
   'UTF-8': utf8
@@ -8,7 +6,7 @@ const OPTIONS = {
 module.exports = {
   directive: 'OPTS',
   handler: function ({command} = {}) {
-    if (!_.has(command, 'arg')) return this.reply(501);
+    if (command?.arg == null) return this.reply(501);
 
     const [_option, ...args] = command.arg.split(' ');
     const option = (_option ?? '').toUpperCase();
