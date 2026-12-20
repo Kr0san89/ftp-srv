@@ -1,4 +1,3 @@
-const _ = require('lodash');
 const {format, differenceInMonths, getUnixTime} = require('date-fns');
 const {UTCDate} = require('@date-fns/utc');
 const errors = require('../errors');
@@ -38,8 +37,8 @@ function ls(fileStat) {
     '1',
     fileStat.uid || 1,
     fileStat.gid || 1,
-    _.padStart(fileStat.size, 12),
-    _.padStart(format(mtime, dateFormat), 12),
+    String(fileStat.size ?? '').padStart(12),
+    format(mtime, dateFormat).padStart(12),
     fileStat.name
   ].join(' ');
 }
