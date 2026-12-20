@@ -1,4 +1,4 @@
-const bunyan = require('bunyan');
+const {createConsoleLogger} = require('../../../src/helpers/logger');
 const {expect} = require('chai');
 const sinon = require('sinon');
 const errors = require('../../../src/errors');
@@ -7,7 +7,7 @@ const EventEmitter = require('events');
 const CMD = 'RETR';
 describe(CMD, function () {
   let sandbox;
-  let log = bunyan.createLogger({name: CMD});
+  let log = createConsoleLogger();
   let emitter;
   const mockClient = {
     commandSocket: {

@@ -1,6 +1,6 @@
 const {expect} = require('chai');
 const sinon = require('sinon');
-const bunyan = require('bunyan');
+const {createConsoleLogger} = require('../../../../src/helpers/logger');
 
 const siteRegistry = require('../../../../src/commands/registration/site/registry');
 const FtpCommands = require('../../../../src/commands');
@@ -8,7 +8,7 @@ const FtpCommands = require('../../../../src/commands');
 const CMD = 'SITE';
 describe(CMD, function () {
   let sandbox;
-  const log = bunyan.createLogger({name: 'site-test'});
+  const log = createConsoleLogger();
   const mockClient = {
     reply: () => Promise.resolve(),
     commands: new FtpCommands()

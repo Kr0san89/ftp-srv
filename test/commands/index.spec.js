@@ -1,5 +1,5 @@
 const {expect} = require('chai');
-const bunyan = require('bunyan');
+const {createConsoleLogger} = require('../../src/helpers/logger');
 const sinon = require('sinon');
 
 const FtpCommands = require('../../src/commands');
@@ -9,7 +9,7 @@ describe('FtpCommands', function () {
   let commands;
   let mockConnection = {
     authenticated: false,
-    log: bunyan.createLogger({name: 'FtpCommands'}),
+    log: createConsoleLogger(),
     reply: () => Promise.resolve({}),
     server: {
       options: {
