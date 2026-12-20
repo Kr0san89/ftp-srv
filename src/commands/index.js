@@ -47,11 +47,11 @@ class FtpCommands {
       return this.connection.reply(502, `Command not allowed: ${command.directive}`);
     }
 
-    if (_.includes(this.blacklist, command.directive)) {
+    if (this.blacklist.includes(command.directive)) {
       return this.connection.reply(502, `Command blacklisted: ${command.directive}`);
     }
 
-    if (this.whitelist.length > 0 && !_.includes(this.whitelist, command.directive)) {
+    if (this.whitelist.length > 0 && !this.whitelist.includes(command.directive)) {
       return this.connection.reply(502, `Command not whitelisted: ${command.directive}`);
     }
 
