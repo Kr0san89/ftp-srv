@@ -45,12 +45,12 @@ function ls(fileStat) {
 }
 
 function ep(fileStat) {
-  const facts = _.compact([
+  const facts = [
     fileStat.dev && fileStat.ino ? `i${fileStat.dev.toString(16)}.${fileStat.ino.toString(16)}` : null,
     fileStat.size ? `s${fileStat.size}` : null,
     fileStat.mtime ? `m${getUnixTime(new Date(fileStat.mtime))}` : null,
     fileStat.mode ? `up${(fileStat.mode & 4095).toString(8)}` : null,
     fileStat.isDirectory() ? '/' : 'r'
-  ]).join(',');
+  ].filter(Boolean).join(',');
   return `+${facts}\t${fileStat.name}`;
 }

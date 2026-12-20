@@ -41,7 +41,7 @@ class FtpConnection extends EventEmitter {
   }
 
   async _handleData(data) {
-    const messages = _.compact(data.toString(this.encoding).split('\r\n'));
+    const messages = data.toString(this.encoding).split('\r\n').filter(Boolean);
     this.log.trace('Received data', {messages});
     const results = [];
     for (const message of messages) {
@@ -124,7 +124,7 @@ class FtpConnection extends EventEmitter {
               const seperator = !options.hasOwnProperty('eol') ?
                 letters.length - 1 === index ? ' ' : '-' :
                 options.eol ? ' ' : '-';
-              message = !letter.raw ? _.compact([letter.code || options.code, message]).join(seperator) : message;
+              message = !letter.raw ? [letter.code || options.code, message].filter(Boolean).join(seperator) : message;
               letter.message = message;
             } else {
               letter.message = '';

@@ -66,7 +66,7 @@ class FileSystem {
         .catch(() => null);
       }));
     })
-    .then(_.compact);
+    .then((stats) => stats.filter(Boolean));
   }
 
   chdir(path = '.') {
