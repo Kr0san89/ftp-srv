@@ -1,4 +1,3 @@
-const _ = require('lodash');
 const nodeUrl = require('url');
 const {createConsoleLogger} = require('./helpers/logger');
 const net = require('net');
@@ -7,6 +6,14 @@ const EventEmitter = require('events');
 
 const Connection = require('./connection');
 const {getNextPortFactory} = require('./helpers/find-port');
+
+function debounce(fn, wait) {
+  let timer;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), wait);
+  };
+}
 
 class FtpServer extends EventEmitter {
   constructor(options = {}) {
@@ -68,7 +75,7 @@ class FtpServer extends EventEmitter {
       this.emit('server-error', {error: err});
     });
     
-    const quit = _.debounce(this.quit.bind(this), 100);
+    const quit = debounce(this.quit.bind(this), 100);
 
     if (this.options.endOnProcessSignal) {
       process.on('SIGTERM', quit);
