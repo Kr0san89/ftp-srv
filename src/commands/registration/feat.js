@@ -6,7 +6,7 @@ module.exports = {
     const registry = require('../registry');
     const features = Object.keys(registry)
       .reduce((feats, cmd) => {
-        const feat = _.get(registry[cmd], 'flags.feat', null);
+        const feat = (registry[cmd].flags?.feat ?? null);
         if (feat) return _.concat(feats, feat);
         return feats;
       }, ['UTF8'])

@@ -1,4 +1,3 @@
-const _ = require('lodash');
 const {TimeoutError} = require('../../errors');
 const getFileStat = require('../../helpers/file-stat');
 
@@ -23,7 +22,7 @@ module.exports = {
 
       const getFileMessage = (file) => {
         if (simple) return file.name;
-        return getFileStat(file, _.get(this, 'server.options.file_format', 'ls'));
+        return getFileStat(file, (this.server?.options?.file_format ?? 'ls'));
       };
       const fileList = files.map((file) => ({
         raw: true,

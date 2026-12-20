@@ -36,9 +36,9 @@ class FtpServer extends EventEmitter {
     this.log = this.options.log;
     this.url = nodeUrl.parse(this.options.url);
     this.getNextPasvPort = getNextPortFactory(
-      _.get(this, 'url.hostname'),
-      _.get(this, 'options.pasv_min'),
-      _.get(this, 'options.pasv_max'));
+      this.url?.hostname,
+      this.options?.pasv_min,
+      this.options?.pasv_max);
 
     const timeout = Number(this.options.timeout);
     this.options.timeout = isNaN(timeout) ? 0 : Number(timeout);

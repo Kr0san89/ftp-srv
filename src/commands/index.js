@@ -8,14 +8,14 @@ class FtpCommands {
   constructor(connection) {
     this.connection = connection;
     this.previousCommand = {};
-    this.blacklist = _.get(this.connection, 'server.options.blacklist', []).map((cmd) => _.upperCase(cmd));
-    this.whitelist = _.get(this.connection, 'server.options.whitelist', []).map((cmd) => _.upperCase(cmd));
+    this.blacklist = (this.connection?.server?.options?.blacklist ?? []).map((cmd) => String(cmd).trim().toUpperCase());
+    this.whitelist = (this.connection?.server?.options?.whitelist ?? []).map((cmd) => String(cmd).trim().toUpperCase());
   }
 
   parse(message) {
     const strippedMessage = message.replace(/"/g, '');
     let [directive, ...args] = strippedMessage.split(' ');
-    directive = _.chain(directive).trim().toUpper().value();
+    directive = (directive ?? '').trim().toUpperCase();
 
     const parseCommandFlags = !['RETR', 'SIZE', 'STOR'].includes(directive);
     const params = args.reduce(({arg, flags}, param) => {
@@ -56,7 +56,7 @@ class FtpCommands {
     }
 
     const commandRegister = REGISTRY[command.directive];
-    const commandFlags = _.get(commandRegister, 'flags', {});
+    const commandFlags = (commandRegister.flags ?? {});
     if (!commandFlags.no_auth && !this.connection.authenticated) {
       return this.connection.reply(530, `Command requires authentication: ${command.directive}`);
     }
