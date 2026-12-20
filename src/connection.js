@@ -97,8 +97,8 @@ class FtpConnection extends EventEmitter {
     }
     const {root, cwd, fs, blacklist = [], whitelist = []} = result || {};
     this.authenticated = true;
-    this.commands.blacklist = _.concat(this.commands.blacklist, blacklist);
-    this.commands.whitelist = _.concat(this.commands.whitelist, whitelist);
+    this.commands.blacklist = this.commands.blacklist.concat(blacklist);
+    this.commands.whitelist = this.commands.whitelist.concat(whitelist);
     this.fs = fs || new FileSystem(this, {root, cwd});
   }
 

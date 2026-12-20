@@ -1,5 +1,3 @@
-const _ = require('lodash');
-
 module.exports = {
   directive: 'FEAT',
   handler: function () {
@@ -7,7 +5,7 @@ module.exports = {
     const features = Object.keys(registry)
       .reduce((feats, cmd) => {
         const feat = (registry[cmd].flags?.feat ?? null);
-        if (feat) return _.concat(feats, feat);
+        if (feat) return feats.concat(feat);
         return feats;
       }, ['UTF8'])
       .sort()

@@ -103,7 +103,7 @@ class FtpServer extends EventEmitter {
 
   emitPromise(action, ...data) {
     return new Promise((resolve, reject) => {
-      const params = _.concat(data, [resolve, reject]);
+      const params = [...data, resolve, reject];
       this.emit.call(this, action, ...params);
     });
   }

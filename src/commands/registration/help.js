@@ -9,7 +9,7 @@ module.exports = {
       if (!registry.hasOwnProperty(directive)) return this.reply(502, `Unknown command ${directive}.`);
 
       const {syntax, description} = registry[directive];
-      const reply = _.concat([syntax.replace('{{cmd}}', directive), description]);
+      const reply = [syntax.replace('{{cmd}}', directive), description];
       return this.reply(214, ...reply);
     } else {
       const supportedCommands = _.chunk(Object.keys(registry), 5).map((chunk) => chunk.join('\t'));
