@@ -1,4 +1,3 @@
-const _ = require('lodash');
 const nodePath = require('path');
 const uuid = require('uuid');
 const {createReadStream, createWriteStream, constants} = require('fs');
@@ -49,7 +48,7 @@ class FileSystem {
   get(fileName) {
     const {fsPath} = this._resolvePath(fileName);
     return fsAsync.stat(fsPath)
-    .then((stat) => _.set(stat, 'name', fileName));
+    .then((stat) => Object.assign(stat, {name: fileName}));
   }
 
   list(path = '.') {
@@ -61,7 +60,7 @@ class FileSystem {
         return fsAsync.access(filePath, constants.F_OK)
         .then(() => {
           return fsAsync.stat(filePath)
-          .then((stat) => _.set(stat, 'name', fileName));
+          .then((stat) => Object.assign(stat, {name: fileName}));
         })
         .catch(() => null);
       }));
