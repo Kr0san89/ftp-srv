@@ -25,7 +25,7 @@ describe('Integration', function () {
   });
 
   beforeEach(() => {
-    sandbox = sinon.sandbox.create().usingPromise(Promise);
+    sandbox = sinon.createSandbox();
   });
 
   afterEach(() => sandbox.restore());

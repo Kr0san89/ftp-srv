@@ -23,7 +23,7 @@ describe('Connector - Active //', function () {
 
   beforeEach((done) => {
     active = new ActiveConnector(mockConnection);
-    sandbox = sinon.sandbox.create().usingPromise(Promise);
+    sandbox = sinon.createSandbox();
 
     getNextPort()
     .then((port) => {
