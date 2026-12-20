@@ -1,4 +1,3 @@
-const _ = require('lodash');
 
 const REGISTRY = require('./registry');
 
@@ -37,7 +36,7 @@ class FtpCommands {
     if (typeof command === 'string') command = this.parse(command);
 
     // Obfuscate password from logs
-    const logCommand = _.clone(command);
+    const logCommand = {...command};
     if (logCommand.directive === 'PASS') logCommand.arg = '********';
 
     const log = this.connection.log.child({directive: command.directive});
@@ -68,7 +67,7 @@ class FtpCommands {
     const handler = commandRegister.handler.bind(this.connection);
     return Promise.resolve(handler({log, command, previous_command: this.previousCommand}))
     .then(() => {
-      this.previousCommand = _.clone(command);
+      this.previousCommand = {...command};
     });
   }
 }
