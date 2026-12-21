@@ -1,11 +1,10 @@
-const _ = require('lodash');
 
 const registry = require('./registry');
 
 module.exports = {
   directive: 'SITE',
   handler: function ({log, command} = {}) {
-    const rawSubCommand = _.get(command, 'arg', '');
+    const rawSubCommand = (command?.arg ?? '');
     const subCommand = this.commands.parse(rawSubCommand);
     const subLog = log.child({subverb: subCommand.directive});
 

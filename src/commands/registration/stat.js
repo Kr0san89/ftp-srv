@@ -1,11 +1,10 @@
-const _ = require('lodash');
 const getFileStat = require('../../helpers/file-stat');
 
 module.exports = {
   directive: 'STAT',
   handler: async function (args = {}) {
     const {log, command} = args;
-    const path = _.get(command, 'arg');
+    const path = command?.arg;
     if (path) {
       if (!this.fs) return this.reply(550, 'File system not instantiated');
       if (!this.fs.get) return this.reply(402, 'Not supported by file system');
@@ -25,7 +24,7 @@ module.exports = {
 
         const messages = fileStats.map((file) => ({
           raw: true,
-          message: getFileStat(file, _.get(this, 'server.options.file_format', 'ls'))
+          message: getFileStat(file, (this.server?.options?.file_format ?? 'ls'))
         }));
         return await this.reply(code, 'Status begin', ...messages, 'Status end');
       } catch (err) {

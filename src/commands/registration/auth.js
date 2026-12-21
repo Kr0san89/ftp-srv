@@ -1,10 +1,9 @@
-const _ = require('lodash');
 const tls = require('tls');
 
 module.exports = {
   directive: 'AUTH',
   handler: function ({command} = {}) {
-    const method = _.upperCase(command.arg);
+    const method = (command?.arg ?? '').trim().toUpperCase();
 
     switch (method) {
       case 'TLS': return handleTLS.call(this);

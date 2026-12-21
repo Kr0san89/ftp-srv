@@ -2,7 +2,6 @@
 const {expect} = require('chai');
 const sinon = require('sinon');
 const {createConsoleLogger} = require('../src/helpers/logger');
-const _ = require('lodash');
 const fs = require('fs');
 const nodePath = require('path');
 
@@ -48,13 +47,14 @@ describe('Integration', function () {
   }
 
   function startServer(options = {}) {
-    server = new FtpServer(_.assign({
+    server = new FtpServer({
       log,
       pasv_url: '127.0.0.1',
       pasv_min: 8881,
       greeting: ['hello', 'world'],
-      anonymous: true
-    }, options));
+      anonymous: true,
+      ...options
+    });
     server.on('login', (data, resolve) => {
       connection = data.connection;
       resolve({root: clientDirectory});
@@ -68,12 +68,13 @@ describe('Integration', function () {
       client = new FtpClient();
       client.once('ready', () => resolve(client));
       client.once('error', (err) => reject(err));
-      client.connect(_.assign({
+      client.connect({
         host: server.url.hostname,
         port: server.url.port,
         user: 'test',
-        password: 'test'
-      }, options));
+        password: 'test',
+        ...options
+      });
     })
     .then((instance) => {
       client = instance;

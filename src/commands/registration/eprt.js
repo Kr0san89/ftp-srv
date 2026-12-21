@@ -1,4 +1,3 @@
-const _ = require('lodash');
 const ActiveConnector = require('../../connector/active');
 
 const FAMILY = {
@@ -9,7 +8,7 @@ const FAMILY = {
 module.exports = {
   directive: 'EPRT',
   handler: function ({log, command} = {}) {
-    const [, protocol, ip, port] = _.chain(command).get('arg', '').split('|').value();
+    const [, protocol, ip, port] = (command?.arg ?? '').split('|');
     const family = FAMILY[protocol];
     if (!family) return this.reply(504, 'Unknown network protocol');
 

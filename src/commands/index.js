@@ -1,4 +1,3 @@
-const _ = require('lodash');
 
 const REGISTRY = require('./registry');
 
@@ -8,14 +7,14 @@ class FtpCommands {
   constructor(connection) {
     this.connection = connection;
     this.previousCommand = {};
-    this.blacklist = _.get(this.connection, 'server.options.blacklist', []).map((cmd) => _.upperCase(cmd));
-    this.whitelist = _.get(this.connection, 'server.options.whitelist', []).map((cmd) => _.upperCase(cmd));
+    this.blacklist = (this.connection?.server?.options?.blacklist ?? []).map((cmd) => String(cmd).trim().toUpperCase());
+    this.whitelist = (this.connection?.server?.options?.whitelist ?? []).map((cmd) => String(cmd).trim().toUpperCase());
   }
 
   parse(message) {
     const strippedMessage = message.replace(/"/g, '');
     let [directive, ...args] = strippedMessage.split(' ');
-    directive = _.chain(directive).trim().toUpper().value();
+    directive = (directive ?? '').trim().toUpperCase();
 
     const parseCommandFlags = !['RETR', 'SIZE', 'STOR'].includes(directive);
     const params = args.reduce(({arg, flags}, param) => {
@@ -37,7 +36,7 @@ class FtpCommands {
     if (typeof command === 'string') command = this.parse(command);
 
     // Obfuscate password from logs
-    const logCommand = _.clone(command);
+    const logCommand = {...command};
     if (logCommand.directive === 'PASS') logCommand.arg = '********';
 
     const log = this.connection.log.child({directive: command.directive});
@@ -47,16 +46,16 @@ class FtpCommands {
       return this.connection.reply(502, `Command not allowed: ${command.directive}`);
     }
 
-    if (_.includes(this.blacklist, command.directive)) {
+    if (this.blacklist.includes(command.directive)) {
       return this.connection.reply(502, `Command blacklisted: ${command.directive}`);
     }
 
-    if (this.whitelist.length > 0 && !_.includes(this.whitelist, command.directive)) {
+    if (this.whitelist.length > 0 && !this.whitelist.includes(command.directive)) {
       return this.connection.reply(502, `Command not whitelisted: ${command.directive}`);
     }
 
     const commandRegister = REGISTRY[command.directive];
-    const commandFlags = _.get(commandRegister, 'flags', {});
+    const commandFlags = (commandRegister.flags ?? {});
     if (!commandFlags.no_auth && !this.connection.authenticated) {
       return this.connection.reply(530, `Command requires authentication: ${command.directive}`);
     }
@@ -68,7 +67,7 @@ class FtpCommands {
     const handler = commandRegister.handler.bind(this.connection);
     return Promise.resolve(handler({log, command, previous_command: this.previousCommand}))
     .then(() => {
-      this.previousCommand = _.clone(command);
+      this.previousCommand = {...command};
     });
   }
 }

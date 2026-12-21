@@ -1,4 +1,3 @@
-const _ = require('lodash');
 const {format, differenceInMonths, getUnixTime} = require('date-fns');
 const {UTCDate} = require('@date-fns/utc');
 const errors = require('../errors');
@@ -38,19 +37,19 @@ function ls(fileStat) {
     '1',
     fileStat.uid || 1,
     fileStat.gid || 1,
-    _.padStart(fileStat.size, 12),
-    _.padStart(format(mtime, dateFormat), 12),
+    String(fileStat.size ?? '').padStart(12),
+    format(mtime, dateFormat).padStart(12),
     fileStat.name
   ].join(' ');
 }
 
 function ep(fileStat) {
-  const facts = _.compact([
+  const facts = [
     fileStat.dev && fileStat.ino ? `i${fileStat.dev.toString(16)}.${fileStat.ino.toString(16)}` : null,
     fileStat.size ? `s${fileStat.size}` : null,
     fileStat.mtime ? `m${getUnixTime(new Date(fileStat.mtime))}` : null,
     fileStat.mode ? `up${(fileStat.mode & 4095).toString(8)}` : null,
     fileStat.isDirectory() ? '/' : 'r'
-  ]).join(',');
+  ].filter(Boolean).join(',');
   return `+${facts}\t${fileStat.name}`;
 }

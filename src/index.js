@@ -1,4 +1,3 @@
-const _ = require('lodash');
 const nodeUrl = require('url');
 const {createConsoleLogger} = require('./helpers/logger');
 const net = require('net');
@@ -7,6 +6,14 @@ const EventEmitter = require('events');
 
 const Connection = require('./connection');
 const {getNextPortFactory} = require('./helpers/find-port');
+
+function debounce(fn, wait) {
+  let timer;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), wait);
+  };
+}
 
 class FtpServer extends EventEmitter {
   constructor(options = {}) {
@@ -36,9 +43,9 @@ class FtpServer extends EventEmitter {
     this.log = this.options.log;
     this.url = nodeUrl.parse(this.options.url);
     this.getNextPasvPort = getNextPortFactory(
-      _.get(this, 'url.hostname'),
-      _.get(this, 'options.pasv_min'),
-      _.get(this, 'options.pasv_max'));
+      this.url?.hostname,
+      this.options?.pasv_min,
+      this.options?.pasv_max);
 
     const timeout = Number(this.options.timeout);
     this.options.timeout = isNaN(timeout) ? 0 : Number(timeout);
@@ -68,7 +75,7 @@ class FtpServer extends EventEmitter {
       this.emit('server-error', {error: err});
     });
     
-    const quit = _.debounce(this.quit.bind(this), 100);
+    const quit = debounce(this.quit.bind(this), 100);
 
     if (this.options.endOnProcessSignal) {
       process.on('SIGTERM', quit);
@@ -103,7 +110,7 @@ class FtpServer extends EventEmitter {
 
   emitPromise(action, ...data) {
     return new Promise((resolve, reject) => {
-      const params = _.concat(data, [resolve, reject]);
+      const params = [...data, resolve, reject];
       this.emit.call(this, action, ...params);
     });
   }
